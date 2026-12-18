@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập Công nghệ 7 – Kiểm tra cuối kì I</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:#eef4ee;
+    color:#1f2937;line-height:1.6;padding-bottom:70px;
+  }
+  header{
+    background:linear-gradient(135deg,#1b5e20,#2e7d32 55%,#43a047);
+    color:#fff;padding:30px 20px 34px;text-align:center;
+    box-shadow:0 6px 22px rgba(27,94,32,.28);
+  }
+  header h1{font-size:clamp(20px,4vw,30px);letter-spacing:.4px}
+  header p{opacity:.92;margin-top:8px;font-size:clamp(13px,2.4vw,15px)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 14px}
+  .panel{
+    background:#fff;border-radius:16px;padding:16px 18px;margin-top:-18px;
+    box-shadow:0 8px 26px rgba(31,41,55,.10);position:relative;z-index:2;
+  }
+  .controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+  .checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+  label.check{display:flex;align-items:center;gap:7px;font-size:14.5px;cursor:pointer;user-select:none}
+  label.check input{width:17px;height:17px;accent-color:#2e7d32;cursor:pointer}
+  button.btn{
+    border:none;border-radius:10px;padding:10px 18px;font-size:14.5px;font-weight:600;
+    cursor:pointer;transition:.18s;font-family:inherit;
+  }
+  .btn-main{background:#2e7d32;color:#fff;box-shadow:0 4px 12px rgba(46,125,50,.32)}
+  .btn-main:hover{background:#1b5e20;transform:translateY(-1px)}
+  .stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:14.5px;color:#374151}
+  .stats b{color:#1b5e20;font-size:16px}
+  .progress{height:9px;background:#e5e7eb;border-radius:99px;margin-top:12px;overflow:hidden}
+  .progress .bar{height:100%;width:0;background:linear-gradient(90deg,#66bb6a,#2e7d32);
+    border-radius:99px;transition:width .35s ease}
+
+  .card{
+    background:#fff;border-radius:16px;padding:18px 20px;margin-top:16px;
+    box-shadow:0 4px 16px rgba(31,41,55,.07);border-left:5px solid #c8e6c9;
+  }
+  .card.answered{border-left-color:#2e7d32}
+  .qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .qnum{
+    background:#e8f5e9;color:#1b5e20;font-weight:700;font-size:13px;
+    padding:3px 11px;border-radius:99px;white-space:nowrap;
+  }
+  .qorig{font-size:12px;color:#9ca3af}
+  .qtext{font-size:15.5px;font-weight:600;margin-bottom:13px}
+  .options{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;
+    background:#f8faf8;border:1.6px solid #e5e9e5;border-radius:11px;
+    padding:11px 14px;font-size:14.8px;font-family:inherit;color:#1f2937;
+    cursor:pointer;transition:.16s;line-height:1.5;
+  }
+  .opt:hover:not(.locked){background:#eef7ee;border-color:#a5d6a7;transform:translateX(3px)}
+  .opt .letter{
+    flex:0 0 26px;height:26px;border-radius:50%;background:#e0e7e0;color:#37474f;
+    display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px;
+  }
+  .opt .otext{flex:1}
+  .opt .mark{font-weight:800;font-size:16px;flex:0 0 18px;text-align:right}
+  .opt.locked{cursor:default}
+  .opt.correct{background:#dcfce7;border-color:#16a34a;color:#14532d}
+  .opt.correct .letter{background:#16a34a;color:#fff}
+  .opt.correct .mark{color:#16a34a}
+  .opt.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+  .opt.wrong .letter{background:#dc2626;color:#fff}
+  .opt.wrong .mark{color:#dc2626}
+  .opt.dim{opacity:.62}
+
+  .explain{
+    margin-top:13px;background:#f0f7f0;border:1px dashed #a5d6a7;border-radius:11px;
+    padding:12px 15px;font-size:14.3px;color:#1f3d24;animation:fade .3s ease;
+  }
+  .explain .extitle{font-weight:700;color:#1b5e20;margin-bottom:5px;font-size:14px}
+  .explain .note{
+    margin-top:9px;background:#fff8e1;border-left:4px solid #f59e0b;
+    padding:9px 12px;border-radius:8px;font-size:13.6px;color:#78350f;
+  }
+  .hidden{display:none}
+  @keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+
+  .section-title{
+    text-align:center;font-size:clamp(18px,3.2vw,23px);color:#1b5e20;
+    margin:34px 0 6px;font-weight:800;letter-spacing:.3px;
+  }
+  .section-sub{text-align:center;color:#6b7280;font-size:14px;margin-bottom:14px}
+
+  details.essay{
+    background:#fff;border-radius:14px;margin-top:12px;padding:0 18px;
+    box-shadow:0 4px 16px rgba(31,41,55,.07);border-left:5px solid #a5d6a7;
+  }
+  details.essay summary{
+    cursor:pointer;padding:15px 0;font-weight:700;font-size:15.2px;color:#1b5e20;
+    list-style:none;display:flex;gap:10px;align-items:flex-start;
+  }
+  details.essay summary::-webkit-details-marker{display:none}
+  details.essay summary::before{content:"▸";color:#2e7d32;font-size:17px;transition:.2s;flex:0 0 auto}
+  details.essay[open] summary::before{transform:rotate(90deg)}
+  details.essay .body{padding:0 0 16px;font-size:14.6px;color:#374151}
+  details.essay .body ul{margin:6px 0 6px 22px}
+  details.essay .body li{margin-bottom:5px}
+  details.essay .body p{margin-bottom:8px}
+
+  footer{text-align:center;color:#9ca3af;font-size:13px;margin-top:34px;padding:0 16px}
+  @media(max-width:520px){
+    .card{padding:15px 15px}
+    .opt{font-size:14px;padding:10px 11px}
+    .panel{padding:14px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌳 Ôn tập Công nghệ 7 – Kiểm tra cuối kì I</h1>
+  <p>Năm học 2025 – 2026 · 46 câu trắc nghiệm + 4 câu tự luận</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="controls">
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="shuffleOpts" checked> Đảo thứ tự đáp án</label>
+        <label class="check"><input type="checkbox" id="shuffleQs"> Đảo thứ tự câu hỏi</label>
+      </div>
+      <button class="btn btn-main" id="resetBtn">↺ Làm lại &amp; đảo đề</button>
+    </div>
+    <div class="stats">
+      <span>Đã làm: <b id="doneCount">0</b>/46</span>
+      <span>Đúng: <b id="correctCount">0</b></span>
+      <span>Tỉ lệ đúng: <b id="pct">0%</b></span>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <h2 class="section-title">✍️ PHẦN 2: TỰ LUẬN</h2>
+  <p class="section-sub">Nhấn vào từng câu để xem gợi ý trả lời</p>
+
+  <details class="essay">
+    <summary>Câu 1: Tình hình khai thác rừng nước ta hiện nay như thế nào? Đề xuất biện pháp bảo vệ rừng.</summary>
+    <div class="body">
+      <p><strong>Tình hình khai thác rừng nước ta hiện nay:</strong></p>
+      <ul>
+        <li>Rừng bị tàn phá nghiêm trọng do dân số tăng nhanh, đô thị hóa, nhà cửa, khí hậu nóng dần lên.</li>
+        <li>Diện tích rừng giảm nhanh; diện tích đồi trọc, đất hoang ngày càng tăng.</li>
+      </ul>
+      <p><strong>Đề xuất biện pháp bảo vệ rừng:</strong></p>
+      <ul>
+        <li>Ngăn chặn phá rừng để bảo vệ môi trường sống cho thực vật.</li>
+        <li>Xây dựng và bảo vệ các vườn thực vật, vườn quốc gia, khu bảo tồn…</li>
+        <li>Tích cực trồng rừng, phủ xanh đồi trọc.</li>
+        <li>Bảo vệ môi trường, nghiêm cấm mọi hành động phá hoại rừng, gây cháy rừng, săn bắt – mua bán động vật rừng hoang dã.</li>
+        <li>Tuyên truyền cho gia đình, bạn bè cùng bảo vệ rừng, tham gia trồng cây (ví dụ phong trào trồng cây ngày 19/5 – sinh nhật Bác).</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="essay">
+    <summary>Câu 2: Địa phương em có tình trạng chặt phá rừng và đốt thực bì không đúng quy định. Đề xuất biện pháp sử dụng tài nguyên rừng hợp lí và bảo vệ rừng.</summary>
+    <div class="body">
+      <ul>
+        <li>Không chặt phá, lấn chiếm rừng; không đốt thực bì tùy tiện; chấp hành quy định pháp luật về bảo vệ rừng.</li>
+        <li>Khai thác lâm sản hợp lí, đúng quy định; kết hợp trồng mới, khoanh nuôi và phục hồi rừng sau khai thác.</li>
+        <li>Thực hiện phòng cháy, chữa cháy rừng; không săn bắt động vật hoang dã, không xả rác gây hại trong rừng.</li>
+        <li>Tuyên truyền cộng đồng, tham gia trồng cây và báo cơ quan chức năng khi phát hiện hành vi phá rừng.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="essay">
+    <summary>Câu 3: Khu rừng trồng mới có nhiều cây non bị cỏ dại lấn át và có nguy cơ bị gia súc phá hoại. Nêu những việc cần làm để chăm sóc, bảo vệ khu rừng.</summary>
+    <div class="body">
+      <ul>
+        <li>Làm cỏ, vun xới phù hợp quanh gốc để giảm sự cạnh tranh dinh dưỡng; trồng dặm lại cây chết hoặc sinh trưởng kém khi cần.</li>
+        <li>Làm hàng rào / biện pháp ngăn gia súc; kiểm tra định kì và tiếp tục chăm sóc cây non.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="essay">
+    <summary>Câu 4: Nêu các vai trò chủ yếu của rừng và đề xuất ít nhất hai biện pháp sử dụng tài nguyên rừng hợp lí.</summary>
+    <div class="body">
+      <p><strong>Vai trò đối với môi trường:</strong> điều hòa khí hậu, bảo vệ đất, bảo vệ nguồn nước, góp phần duy trì đa dạng sinh học.</p>
+      <p><strong>Vai trò đối với đời sống – sản xuất:</strong> cung cấp lâm sản và các giá trị phục vụ đời sống, sản xuất, nghiên cứu, giáo dục, du lịch phù hợp.</p>
+      <p><strong>Biện pháp sử dụng tài nguyên rừng hợp lí:</strong></p>
+      <ul>
+        <li>Không khai thác trái phép; khai thác có kiểm soát, đúng quy định.</li>
+        <li>Thực hiện phòng cháy, chữa cháy rừng.</li>
+        <li>Trồng rừng, khoanh nuôi và phục hồi rừng sau khai thác.</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>Chúc các em ôn tập tốt! 🌱</footer>
+</div>
+
+<script>
+/* ============ DỮ LIỆU CÂU HỎI ============ */
+const QUESTIONS = [
+ {id:1, q:"Khi thu hoạch sản phẩm trồng trọt, thời điểm thu hoạch cần được lựa chọn dựa chủ yếu vào yếu tố nào?",
+  options:["Độ chín và đặc điểm của sản phẩm.","Kích thước của ruộng.","Số người tham gia thu hoạch.","Màu sắc của dụng cụ thu hoạch."],
+  answer:0, explain:"Thời điểm thu hoạch phụ thuộc vào độ chín của sản phẩm và đặc điểm của từng loại cây (rau ăn lá, quả, củ…), không phụ thuộc vào kích thước ruộng hay số người, dụng cụ thu hoạch."},
+
+ {id:2, q:"Vì sao cần thu hoạch đúng thời điểm?",
+  options:["Để bảo đảm chất lượng và hạn chế hao hụt sản phẩm.","Để cây tiếp tục ra hoa nhanh hơn trong mọi trường hợp.","Để không cần bảo quản sản phẩm.","Để giảm hoàn toàn công lao động."],
+  answer:0, explain:"Thu hoạch đúng lúc sản phẩm đạt chất lượng tốt nhất, năng suất cao, ít hao hụt và dễ bảo quản hơn. Thu hoạch sớm hay muộn đều làm giảm chất lượng."},
+
+ {id:3, q:"Rừng được hiểu là hệ sinh thái có đặc trưng nổi bật bởi thành phần nào?",
+  options:["Cây rừng cùng các thành phần sinh vật và môi trường sống.","Chỉ gồm đất và nước.","Chỉ gồm động vật.","Chỉ gồm cây trồng nông nghiệp."],
+  answer:0, explain:"Rừng là một hệ sinh thái gồm cây rừng (thành phần chính), các sinh vật khác (động vật, vi sinh vật…) và môi trường sống (đất, nước, không khí)."},
+
+ {id:4, q:"Khi phát hiện khu rừng có nguy cơ cháy cao trong mùa khô, biện pháp phù hợp nhất là gì?",
+  options:["Không cần theo dõi vì rừng tự phục hồi.","Tăng cường tuần tra, thực hiện biện pháp phòng cháy và xử lí kịp thời nguy cơ cháy.","Đốt cỏ để giảm vật liệu cháy mà không kiểm soát.","Cho người vào rừng đốt lửa."],
+  answer:1, explain:"Phòng cháy rừng phải chủ động: tăng cường tuần tra, kiểm soát nguồn lửa, xử lí kịp thời các nguy cơ. Đốt cỏ không kiểm soát hoặc đốt lửa trong rừng càng làm tăng nguy cơ cháy lan."},
+
+ {id:5, q:"Ghép cây là phương pháp nhân giống trong đó bộ phận của cây này được gắn vào bộ phận thích hợp của cây khác nhằm mục đích gì?",
+  options:["Làm đất tơi xốp.","Làm cây mất hoàn toàn khả năng sinh trưởng.","Tăng lượng hạt giống trong đất.","Tạo cây mới mang đặc tính mong muốn."],
+  answer:3, explain:"Ghép cây nhằm tạo cây mới kết hợp được ưu điểm của gốc ghép (bộ rễ khoẻ, chống chịu) và cành/mắt ghép (giống quả tốt), cho cây mang đặc tính mong muốn."},
+
+ {id:6, q:"Ưu điểm nổi bật của nhân giống vô tính là gì?",
+  options:["Không cần chăm sóc cây giống.","Luôn tạo ra cây có đặc tính hoàn toàn khác cây mẹ.","Có thể giữ được nhiều đặc tính tốt của cây mẹ.","Chỉ áp dụng cho cây một năm."],
+  answer:2, explain:"Nhân giống vô tính (giâm, chiết, ghép, nuôi cấy mô…) tạo cây con giống cây mẹ nên giữ được các đặc tính tốt, cây đồng đều, thường ra quả sớm."},
+
+ {id:7, q:"Biện pháp nào phù hợp với mục tiêu bảo vệ rừng?",
+  options:["Ngăn chặn khai thác trái phép và phòng chống cháy rừng.","Đốt thực bì trong mọi điều kiện.","Tăng khai thác không kiểm soát.","Chặt cây non để mở rộng đường."],
+  answer:0, explain:"Bảo vệ rừng gồm: ngăn chặn khai thác, chặt phá trái phép; phòng cháy, chữa cháy rừng; không lấn chiếm đất rừng; bảo vệ động vật hoang dã."},
+
+ {id:8, q:"Phương pháp thu hoạch nào phù hợp với nhiều loại rau ăn lá?",
+  options:["Đào toàn bộ đất quanh cây.","Chặt cả gốc cây lâu năm.","Nhổ hoặc cắt tùy loại rau.","Chỉ dùng máy tuốt."],
+  answer:2, explain:"Rau ăn lá thường được thu hoạch bằng cách nhổ cả cây (rau cải, xà lách…) hoặc cắt phần thân lá (rau muống, rau ngót…) tuỳ theo từng loại."},
+
+ {id:9, q:"Nếu thu hoạch quá sớm so với độ chín thích hợp, sản phẩm thường có thể gặp hạn chế nào?",
+  options:["Luôn có giá trị dinh dưỡng cao hơn.","Không bị ảnh hưởng.","Chưa đạt chất lượng hoặc năng suất mong muốn.","Luôn bảo quản được lâu hơn."],
+  answer:2, explain:"Thu hoạch sớm khi sản phẩm chưa chín tới sẽ làm giảm năng suất, chất lượng kém, khối lượng thấp và giá trị dinh dưỡng không đạt yêu cầu."},
+
+ {id:10, q:"Vì sao cần chăm sóc rừng trong những năm đầu sau khi trồng?",
+  options:["Cây còn non, sức cạnh tranh và khả năng chống chịu còn hạn chế.","Cây không chịu ảnh hưởng của cỏ dại.","Cây không cần nước.","Cây đã trưởng thành hoàn toàn."],
+  answer:0, explain:"Cây rừng mới trồng còn nhỏ, bộ rễ chưa phát triển, dễ bị cỏ dại cạnh tranh và dễ bị sâu bệnh, gia súc phá hoại nên cần chăm sóc để tăng tỉ lệ sống."},
+
+ {id:11, q:"Rừng sản xuất có vai trò chủ yếu nào?",
+  options:["Chỉ bảo vệ di tích lịch sử.","Chỉ bảo tồn động vật hoang dã.","Chỉ chống ngập đô thị.","Cung cấp lâm sản và các sản phẩm phục vụ sản xuất."],
+  answer:3, explain:"Rừng sản xuất được dùng để sản xuất, kinh doanh lâm sản: gỗ, củi, tre nứa, dược liệu… phục vụ đời sống và sản xuất."},
+
+ {id:12, q:"Biện pháp nào giúp hạn chế sự cạnh tranh của cỏ dại với cây rừng?",
+  options:["Làm cỏ và chăm sóc phù hợp.","Không kiểm tra cây sau trồng.","Bỏ mặc cỏ dại.","Tăng mật độ cỏ dại."],
+  answer:0, explain:"Làm cỏ, vun xới quanh gốc giúp cây rừng không bị cỏ dại tranh giành nước, ánh sáng và dinh dưỡng, nhờ đó sinh trưởng tốt hơn."},
+
+ {id:13, q:"Trong các phương pháp sau, phương pháp nào sử dụng cành của cây mẹ để tạo cây mới?",
+  options:["Lai giống.","Chiết cành.","Thụ phấn.","Gieo hạt."],
+  answer:1, explain:"Chiết cành là dùng một đoạn cành trên cây mẹ, bóc vỏ, bó đất cho ra rễ rồi cắt đem trồng thành cây mới — đây là phương pháp nhân giống vô tính."},
+
+ {id:14, q:"Bảo vệ rừng cần chú trọng hoạt động nào sau đây?",
+  options:["Đốt rừng để lấy đất.","Phòng cháy, chữa cháy rừng và ngăn chặn các hành vi phá rừng.","Khai thác cây non.","Săn bắt động vật rừng."],
+  answer:1, explain:"Phòng cháy – chữa cháy rừng và ngăn chặn các hành vi phá rừng là hai hoạt động trọng tâm trong công tác bảo vệ rừng."},
+
+ {id:15, q:"Sau khi trồng rừng, việc chăm sóc cây nhằm mục đích chủ yếu nào?",
+  options:["Làm cây ngừng sinh trưởng.","Tăng cỏ dại quanh cây.","Làm đất khô nhanh.","Giúp cây sinh trưởng tốt và tăng tỉ lệ sống."],
+  answer:3, explain:"Chăm sóc cây sau trồng (làm cỏ, vun xới, bón phân, tưới nước, phòng sâu bệnh…) giúp cây sinh trưởng nhanh và nâng cao tỉ lệ cây sống."},
+
+ {id:16, q:"Vai trò nào sau đây của rừng góp phần bảo vệ môi trường?",
+  options:["Làm tăng xói mòn đất.","Làm giảm đa dạng sinh học.","Điều hòa khí hậu, bảo vệ đất và nguồn nước.","Làm mất nguồn nước mặt."],
+  answer:2, explain:"Rừng điều hòa khí hậu, hấp thụ khí CO₂, giữ đất chống xói mòn, giữ nước ngầm và bảo vệ nguồn nước — vai trò quan trọng với môi trường."},
+
+ {id:17, q:"Một nhóm học sinh tham gia trồng cây ở khu vực rừng mới trồng. Việc làm nào thể hiện đúng trách nhiệm bảo vệ rừng?",
+  options:["Dẫm lên cây mới trồng.","Trồng đúng kĩ thuật, chăm sóc cây và không làm tổn hại cây non.","Đốt lá khô gần khu vực trồng.","Bẻ cành để kiểm tra cây."],
+  answer:1, explain:"Trách nhiệm của học sinh là trồng cây đúng kĩ thuật, chăm sóc cây non, không giẫm đạp, bẻ cành hay đốt lửa gần rừng."},
+
+ {id:18, q:"Vì sao cần sử dụng tài nguyên rừng hợp lí?",
+  options:["Để khai thác càng nhiều càng tốt.","Để vừa đáp ứng nhu cầu sử dụng vừa duy trì khả năng phục hồi của rừng.","Để giảm diện tích rừng tự nhiên.","Để thay thế toàn bộ rừng bằng cây nông nghiệp."],
+  answer:1, explain:"Sử dụng hợp lí là khai thác trong giới hạn khả năng tái sinh của rừng, kết hợp bảo vệ và phục hồi để rừng không bị cạn kiệt — đó chính là phát triển bền vững."},
+
+ {id:19, q:"Công việc nào thuộc quá trình trồng rừng?",
+  options:["Chuẩn bị đất, trồng cây và chăm sóc cây sau khi trồng.","Chỉ thu hoạch gỗ.","Chỉ vận chuyển lâm sản.","Chỉ khai thác cây già."],
+  answer:0, explain:"Quá trình trồng rừng gồm: chuẩn bị đất (làm đất, đào hố, bón lót), trồng cây và chăm sóc cây sau khi trồng."},
+
+ {id:20, q:"Nhân giống vô tính cây trồng là phương pháp tạo cây mới từ bộ phận nào của cây mẹ?",
+  options:["Chỉ từ hạt.","Chỉ từ hoa.","Chỉ từ quả.","Cơ quan sinh dưỡng của cây mẹ."],
+  answer:3, explain:"Nhân giống vô tính dùng cơ quan sinh dưỡng (thân, cành, lá, rễ, củ…) của cây mẹ để tạo cây mới, không qua hạt."},
+
+ {id:21, q:"Điểm khác nhau cơ bản giữa giâm cành và gieo hạt là gì?",
+  options:["Cả hai đều bắt buộc dùng hạt.","Giâm cành chỉ dùng rễ.","Giâm cành dùng bộ phận sinh dưỡng, còn gieo hạt dùng hạt.","Gieo hạt không liên quan đến sinh sản."],
+  answer:2, explain:"Giâm cành dùng đoạn cành (bộ phận sinh dưỡng) → nhân giống vô tính; gieo hạt dùng hạt → nhân giống hữu tính."},
+
+ {id:22, q:"Rừng đặc dụng chủ yếu được sử dụng để làm gì?",
+  options:["Trồng cây lương thực.","Khai thác gỗ tối đa.","Mở rộng đất ở.","Bảo tồn thiên nhiên, đa dạng sinh học và phục vụ nghiên cứu, giáo dục."],
+  answer:3, explain:"Rừng đặc dụng dùng để bảo tồn thiên nhiên, bảo tồn đa dạng sinh học, bảo vệ di tích – cảnh quan và phục vụ nghiên cứu khoa học, giáo dục, du lịch sinh thái."},
+
+ {id:23, q:"Khi rừng bị suy giảm diện tích, tác động nào có thể xảy ra?",
+  options:["Luôn làm khí hậu ổn định hơn.","Tăng nguy cơ xói mòn, lũ lụt và suy giảm đa dạng sinh học.","Không ảnh hưởng đến môi trường.","Luôn làm đất màu mỡ hơn."],
+  answer:1, explain:"Mất rừng làm đất bị xói mòn, tăng nguy cơ lũ lụt, sạt lở, khí hậu cực đoan hơn và nhiều loài mất nơi sống → giảm đa dạng sinh học."},
+
+ {id:24, q:"Rừng phòng hộ chủ yếu có chức năng nào?",
+  options:["Chỉ phục vụ tham quan.","Bảo vệ đất, nước và hạn chế thiên tai.","Chỉ cung cấp gỗ cho xây dựng.","Chỉ dùng để chăn nuôi."],
+  answer:1, explain:"Rừng phòng hộ được quản lí nhằm bảo vệ đất, chống xói mòn, điều tiết nguồn nước, hạn chế thiên tai (lũ, sạt lở, cát bay…)."},
+
+ {id:25, q:"Việc phân loại rừng theo mục đích sử dụng giúp ích gì?",
+  options:["Loại bỏ công tác bảo vệ rừng.","Khai thác mọi loại rừng như nhau.","Chuyển mọi loại rừng thành đất nông nghiệp.","Xác định mục đích quản lí và sử dụng rừng phù hợp."],
+  answer:3, explain:"Phân loại rừng giúp cơ quan quản lí xác định đúng mục đích và biện pháp sử dụng: bảo tồn nghiêm ngặt, phòng hộ hay sản xuất kinh doanh."},
+
+ {id:26, q:"Vì sao rừng có vai trò quan trọng đối với đời sống con người?",
+  options:["Rừng chỉ có giá trị về cảnh quan.","Rừng không ảnh hưởng đến nguồn nước.","Rừng chỉ có giá trị đối với động vật.","Rừng cung cấp nhiều sản phẩm và góp phần bảo vệ môi trường."],
+  answer:3, explain:"Rừng vừa cung cấp lâm sản (gỗ, củi, dược liệu, thực phẩm…), vừa điều hòa khí hậu, giữ đất, giữ nước, bảo tồn đa dạng sinh học."},
+
+ {id:27, q:"Phương pháp nào sau đây là nhân giống vô tính?",
+  options:["Lai hữu tính.","Thụ phấn.","Giâm cành.","Gieo hạt."],
+  answer:2, explain:"Giâm cành dùng đoạn cành của cây mẹ để tạo cây mới → nhân giống vô tính. Lai, thụ phấn, gieo hạt đều liên quan đến sinh sản hữu tính."},
+
+ {id:28, q:"Nếu một địa phương có nguy cơ sạt lở và lũ quét cao, việc bảo vệ và phát triển rừng đầu nguồn có ý nghĩa gì?",
+  options:["Làm tăng nguy cơ sạt lở.","Chỉ làm tăng sản lượng gỗ.","Góp phần giữ đất, giữ nước và giảm dòng chảy mặt.","Không có tác dụng."],
+  answer:2, explain:"Rừng đầu nguồn giữ đất bằng bộ rễ, tán lá cản nước mưa, làm giảm dòng chảy mặt và hạn chế sạt lở, lũ quét."},
+
+ {id:29, q:"Trồng rừng đúng thời vụ có tác dụng:",
+  options:["Giúp tiết kiệm phân bón và thuốc trừ sâu.","Giúp tiết kiệm công lao động.","Giúp nâng cao chất lượng các sản phẩm của rừng.","Giúp cây rừng có tỉ lệ sống cao, sinh trưởng tốt."],
+  answer:3, explain:"Trồng đúng thời vụ (thường vào đầu mùa mưa) giúp cây con có đủ ẩm, nắng phù hợp nên tỉ lệ sống cao và sinh trưởng tốt."},
+
+ {id:30, q:"Để bảo vệ rừng chúng ta KHÔNG nên làm việc:",
+  options:["Chăm sóc rừng thường xuyên.","Tích cực trồng rừng.","Khai thác gỗ càng nhiều càng tốt.","Bảo vệ rừng đầu nguồn."],
+  answer:2, explain:"Khai thác gỗ bừa bãi, không theo quy hoạch sẽ làm cạn kiệt tài nguyên rừng — đây là việc không được làm."},
+
+ {id:31, q:"Người ta làm hàng rào bảo vệ rừng sau khi trồng rừng nhằm mục đích gì?",
+  options:["Bảo vệ cây rừng không bị con người phá hoại.","Bảo vệ cây rừng không bị các loại sâu bệnh gây hại.","Bảo vệ cây rừng không bị các loại động vật gây hại.","Bảo vệ cây rừng không bị gió làm đổ."],
+  answer:2, explain:"Hàng rào ngăn gia súc, động vật đi lại phá hoại cây non mới trồng. (Trong thực tế hàng rào cũng góp phần ngăn người qua lại — đáp án chính thức của đề là C.)"},
+
+ {id:32, q:"Ý nào không phải là mục đích của việc trồng cây rừng?",
+  options:["Tạo việc làm thu nhập cho người dân.","Phủ xanh đồi trọc.","Mở rộng diện tích rừng.","Mở rộng diện tích trồng trọt."],
+  answer:3, explain:"Trồng rừng nhằm phủ xanh đồi trọc, mở rộng diện tích rừng, tạo việc làm và thu nhập cho người dân. Mở rộng diện tích trồng trọt (nông nghiệp) không phải mục đích của trồng rừng.",
+  note:"Bảng đáp án 701 ghi A, nhưng xét về nội dung thì D mới là phương án hợp lí nhất — bạn nên hỏi lại giáo viên để chắc chắn."},
+
+ {id:33, q:"Hình thức canh tác làm giảm độ phì nhiêu của đất:",
+  options:["Luân canh.","Tăng vụ.","Độc canh.","Xen canh."],
+  answer:2, explain:"Độc canh (trồng một loại cây trên cùng một mảnh đất nhiều vụ liên tiếp) làm đất mất dinh dưỡng, thoái hóa và dễ phát sinh sâu bệnh. Luân canh, xen canh, tăng vụ hợp lí giúp cải tạo đất."},
+
+ {id:34, q:"Lúa, ngô, khoai, sắn thuộc nhóm cây:",
+  options:["Cây lương thực.","Cây ăn quả.","Cây công nghiệp.","Cây dược liệu."],
+  answer:0, explain:"Lúa, ngô, khoai, sắn là các cây cung cấp tinh bột chính cho con người → nhóm cây lương thực."},
+
+ {id:35, q:"Khi đào hố trồng cây rừng, người ta đem đất màu trộn với loại phân bón nào?",
+  options:["Supe lân, phân hữu cơ ủ hoai.","Phân hữu cơ ủ hoai.","Supe lân, NPK.","Supe lân, NPK, phân hữu cơ ủ hoai."],
+  answer:0, explain:"Theo quy trình trồng rừng, lớp đất mặt (đất màu) được trộn với phân hữu cơ ủ hoai và supe lân (hoặc phân lân) rồi lấp xuống hố trước khi trồng."},
+
+ {id:36, q:"Công việc của người lao động trồng rừng và chăm sóc rừng lấy gỗ là:",
+  options:["Quản lí, hỗ trợ nghiên cứu, khai thác bảo tồn tài nguyên và môi trường rừng.","Thực hiện trồng, bảo tồn và khai thác rừng.","Nghiên cứu về giống cây trồng, kĩ thuật trồng và chăm sóc.","Trồng thử nghiệm, hỗ trợ kĩ thuật cho các nhà trồng trọt."],
+  answer:1, explain:"Người lao động trồng rừng và chăm sóc rừng lấy gỗ trực tiếp thực hiện việc trồng, chăm sóc, bảo tồn và khai thác rừng."},
+
+ {id:37, q:"Để bảo vệ và phát triển cây rừng, pháp luật nghiêm cấm những hành vi nào sau đây?",
+  options:["Tích cực trồng rừng.","Chặt phá rừng, khai thác rừng trái phép.","Bảo vệ rừng đầu nguồn.","Mở rộng diện tích rừng."],
+  answer:1, explain:"Luật Lâm nghiệp nghiêm cấm chặt phá rừng, khai thác rừng trái phép, lấn chiếm đất rừng, đốt rừng, săn bắt động vật rừng trái quy định."},
+
+ {id:38, q:"Ghép cây là phương pháp nào sau đây?",
+  options:["Trồng hai cây cạnh nhau.","Nối bộ phận của cây cần nhân giống với gốc ghép thích hợp.","Gieo hạt trong nhà kính.","Tách cây bằng cách chia củ."],
+  answer:1, explain:"Ghép cây là gắn cành ghép (hoặc mắt ghép) của cây cần nhân giống lên gốc ghép thích hợp sao cho chúng liền lại và cùng sinh trưởng."},
+
+ {id:39, q:"Ưu điểm thường gặp của nhân giống vô tính là gì?",
+  options:["Cây con luôn khác cây mẹ.","Có thể duy trì đặc tính tốt của cây mẹ.","Không cần chăm sóc cây con.","Áp dụng được cho mọi loài cây trong mọi điều kiện."],
+  answer:1, explain:"Nhân giống vô tính cho cây con giống hệt cây mẹ nên duy trì được các đặc tính tốt, cây đồng đều và nhanh cho thu hoạch."},
+
+ {id:40, q:"Vai trò nào sau đây thuộc về rừng?",
+  options:["Làm tăng xói mòn đất.","Điều hòa khí hậu, bảo vệ đất và nguồn nước.","Làm giảm đa dạng sinh học trong mọi trường hợp.","Gây ra tất cả thiên tai."],
+  answer:1, explain:"Rừng có vai trò điều hòa khí hậu, bảo vệ đất, giữ nước, hạn chế thiên tai và duy trì đa dạng sinh học."},
+
+ {id:41, q:"Rừng phòng hộ được quản lí chủ yếu nhằm mục đích nào?",
+  options:["Bảo vệ đất, nguồn nước và môi trường.","Chỉ khai thác gỗ thương mại.","Xây dựng khu dân cư.","Chuyển đổi thành đất trồng cây hàng năm."],
+  answer:0, explain:"Rừng phòng hộ được quản lí để bảo vệ đất, nguồn nước, chống xói mòn, giảm thiên tai và bảo vệ môi trường."},
+
+ {id:42, q:"Mục đích chủ yếu của rừng sản xuất là gì?",
+  options:["Bảo tồn nghiêm ngặt mọi khu di tích.","Sản xuất, kinh doanh lâm sản theo quy định.","Chỉ ngăn sóng biển.","Chỉ bảo vệ nguồn nước đầu nguồn."],
+  answer:1, explain:"Rừng sản xuất dùng để sản xuất, kinh doanh lâm sản (gỗ, củi, tre nứa, lâm sản ngoài gỗ…) theo quy định của pháp luật."},
+
+ {id:43, q:"Hành động nào góp phần bảo vệ đa dạng sinh học trong rừng?",
+  options:["Săn bắt động vật hoang dã.","Phá nơi cư trú của động vật.","Bảo vệ sinh cảnh và không săn bắt trái phép.","Đốt rừng để mở rộng đất."],
+  answer:2, explain:"Bảo vệ sinh cảnh sống và không săn bắt, mua bán động vật hoang dã trái phép là cách bảo vệ đa dạng sinh học hiệu quả.",
+  note:"Bảng đáp án 701 ghi B, nhưng B là hành vi gây hại — đáp án đúng phải là C. Bạn nên hỏi lại giáo viên."},
+
+ {id:44, q:"Phân loại rừng theo mục đích sử dụng ở Việt Nam gồm những loại nào?",
+  options:["Rừng phòng hộ, rừng đặc dụng, rừng sản xuất.","Rừng già, rừng trẻ, rừng khô.","Rừng thấp, rừng cao, rừng bằng.","Rừng tự nhiên, rừng trồng, rừng đô thị."],
+  answer:0, explain:"Theo Luật Lâm nghiệp, rừng được phân thành 3 loại theo mục đích sử dụng: rừng phòng hộ, rừng đặc dụng và rừng sản xuất."},
+
+ {id:45, q:"Biện pháp nào giúp hạn chế suy thoái rừng?",
+  options:["Khai thác không theo kế hoạch.","Trồng rừng, phục hồi rừng và khai thác hợp lí.","Đốt thực bì tùy tiện.","Lấn chiếm đất rừng."],
+  answer:1, explain:"Trồng rừng, khoanh nuôi phục hồi rừng kết hợp khai thác hợp lí theo quy hoạch là biện pháp hạn chế suy thoái rừng bền vững."},
+
+ {id:46, q:"Biện pháp nào phù hợp để sử dụng tài nguyên rừng bền vững?",
+  options:["Khai thác vượt khả năng phục hồi.","Khai thác theo quy định, kết hợp tái sinh và phục hồi rừng.","Chuyển toàn bộ rừng thành đất sản xuất nông nghiệp.","Không cần theo dõi sau khai thác."],
+  answer:1, explain:"Sử dụng bền vững là khai thác đúng quy định, trong giới hạn khả năng tái sinh, đồng thời trồng lại và phục hồi rừng sau khai thác."}
+];
+
+/* ============ TIỆN ÍCH ============ */
+const LETTERS = ["A","B","C","D"];
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ============ TRẠNG THÁI ============ */
+const state = { items: [], answered: 0, correct: 0, total: QUESTIONS.length };
+
+const quizEl   = document.getElementById("quiz");
+const doneEl   = document.getElementById("doneCount");
+const corrEl   = document.getElementById("correctCount");
+const pctEl    = document.getElementById("pct");
+const barEl    = document.getElementById("bar");
+const chkOpts  = document.getElementById("shuffleOpts");
+const chkQs    = document.getElementById("shuffleQs");
+const resetBtn = document.getElementById("resetBtn");
+
+/* ============ DỰNG ĐỀ ============ */
+function build(){
+  let list = QUESTIONS.map(q => {
+    const opts = q.options.map((text, i) => ({ text, correct: i === q.answer }));
+    if(chkOpts.checked) shuffle(opts);
+    return { id:q.id, q:q.q, explain:q.explain, note:q.note || "", opts, answered:false, chosen:-1 };
+  });
+  if(chkQs.checked) shuffle(list);
+
+  state.items = list;
+  state.answered = 0;
+  state.correct = 0;
+  render();
+  updateStats();
+}
+
+/* ============ HIỂN THỊ ============ */
+function render(){
+  quizEl.innerHTML = state.items.map((item, idx) => {
+    const correctIdx = item.opts.findIndex(o => o.correct);
+    const optsHtml = item.opts.map((o, oi) => {
+      let cls = "opt";
+      let mark = "";
+      if(item.answered){
+        cls += " locked";
+        if(oi === correctIdx){ cls += " correct"; mark = "✓"; }
+        else if(oi === item.chosen){ cls += " wrong"; mark = "✗"; }
+        else { cls += " dim"; }
+      }
+      return `<button class="${cls}" data-oi="${oi}">
+                <span class="letter">${LETTERS[oi]}</span>
+                <span class="otext">${o.text}</span>
+                <span class="mark">${mark}</span>
+              </button>`;
+    }).join("");
+
+    const origLabel = chkQs.checked ? `<span class="qorig">(câu ${item.id} gốc)</span>` : "";
+    const exHtml = item.answered ? `
+      <div class="explain">
+        <div class="extitle">💡 Giải thích — Đáp án đúng: ${LETTERS[correctIdx]}</div>
+        <div>${item.explain}</div>
+        ${item.note ? `<div class="note">⚠️ ${item.note}</div>` : ""}
+      </div>` : "";
+
+    return `<div class="card ${item.answered ? "answered" : ""}" data-idx="${idx}">
+              <div class="qhead">
+                <span class="qnum">Câu ${idx + 1}</span>
+                ${origLabel}
+              </div>
+              <div class="qtext">${item.q}</div>
+              <div class="options">${optsHtml}</div>
+              ${exHtml}
+            </div>`;
+  }).join("");
+}
+
+/* ============ XỬ LÍ TRẢ LỜI ============ */
+quizEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".opt");
+  if(!btn || btn.classList.contains("locked")) return;
+
+  const card = btn.closest(".card");
+  const idx = Number(card.dataset.idx);
+  const item = state.items[idx];
+  if(item.answered) return;
+
+  const chosen = Number(btn.dataset.oi);
+  const correctIdx = item.opts.findIndex(o => o.correct);
+  const isCorrect = chosen === correctIdx;
+
+  item.answered = true;
+  item.chosen = chosen;
+  state.answered++;
+  if(isCorrect) state.correct++;
+
+  // Cập nhật giao diện các nút
+  card.querySelectorAll(".opt").forEach((b) => {
+    const oi = Number(b.dataset.oi);
+    b.classList.add("locked");
+    if(oi === correctIdx){ b.classList.add("correct"); b.querySelector(".mark").textContent = "✓"; }
+    else if(oi === chosen){ b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
+    else { b.classList.add("dim"); }
+  });
+  card.classList.add("answered");
+
+  // Chèn khối giải thích
+  const ex = document.createElement("div");
+  ex.className = "explain";
+  ex.innerHTML = `<div class="extitle">💡 Giải thích — Đáp án đúng: ${LETTERS[correctIdx]}</div>
+                  <div>${item.explain}</div>
+                  ${item.note ? `<div class="note">⚠️ ${item.note}</div>` : ""}`;
+  card.appendChild(ex);
+
+  updateStats();
+});
+
+/* ============ THỐNG KÊ ============ */
+function updateStats(){
+  doneEl.textContent = state.answered;
+  corrEl.textContent = state.correct;
+  const pct = state.answered ? Math.round(state.correct / state.answered * 100) : 0;
+  pctEl.textContent = pct + "%";
+  barEl.style.width = (state.answered / state.total * 100) + "%";
+}
+
+/* ============ SỰ KIỆN ============ */
+chkOpts.addEventListener("change", build);
+chkQs.addEventListener("change", build);
+resetBtn.addEventListener("click", build);
+
+/* ============ KHỞI CHẠY ============ */
+build();
+</script>
+</body>
+</html>
